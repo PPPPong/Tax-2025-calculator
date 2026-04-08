@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax 888 — คำนวณภาษีเงินได้บุคคลธรรมดา 2568</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8; --ink: #1a1a18; --muted: #6b6b63; --faint: #e8e2d6;
+  --red: #c0392b; --green: #2d6a4f; --blue: #2c4a7c; --gold: #c17f24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;cursor:pointer;border:none;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);border:2px solid white;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--blue);border:2px solid white;cursor:pointer;}
+input[type=number]{-moz-appearance:textfield;}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input:focus{outline:2px solid var(--blue)!important;outline-offset:1px;}
+button{font-family:inherit;cursor:pointer;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px;}
+
+/* Layout */
+.nav{border-bottom:1px solid var(–faint);background:var(–cream);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+.nav-title{font-family:‘Lora’,serif;font-size:16px;font-weight:700;letter-spacing:-.3px;}
+.nav-meta{font-size:11px;color:var(–muted);}
+.nav-meta a{color:var(–blue);text-decoration:none;}
+.hero{text-align:center;padding:64px 24px 40px;}
+.hero h1{font-family:‘Lora’,serif;font-size:clamp(36px,8vw,64px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:12px;}
+.hero p{font-size:16px;color:var(–muted);max-width:480px;margin:0 auto 28px;line-height:1.6;}
+.hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;}
+.hero-stat-val{font-family:‘Lora’,serif;font-size:clamp(22px,5vw,36px);font-weight:700;letter-spacing:-1px;transition:color .3s;}
+.hero-stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(–muted);margin-top:2px;}
+.main{max-width:1100px;margin:0 auto;padding:0 24px 60px;display:grid;grid-template-columns:420px 1fr;gap:32px;align-items:start;}
+@media(max-width:720px){.main{grid-template-columns:1fr;padding:0 16px 60px;} .hero{padding:40px 16px 28px;} .hero-stats{gap:24px;}}
+
+/* Panel */
+.panel-section-label{font-family:‘Lora’,serif;font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(–muted);margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid var(–faint);}
+.panel-section-label:first-child{margin-top:0;}
+
+/* Mode toggle */
+.mode-toggle{display:flex;background:var(–faint);border-radius:12px;padding:4px;gap:4px;margin-bottom:28px;}
+.mode-btn{flex:1;padding:10px 0;border:none;border-radius:9px;font-family:‘Lora’,serif;font-size:15px;font-weight:700;transition:all .2s;background:transparent;color:var(–muted);}
+.mode-btn.active{background:white;color:var(–ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+/* Input */
+.input-wrap{margin-bottom:16px;}
+.input-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);margin-bottom:8px;}
+.input-rel{position:relative;}
+.input-prefix{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-family:‘Lora’,serif;font-size:18px;color:var(–muted);}
+.inp{width:100%;border:1.5px solid var(–faint);border-radius:10px;padding:12px 16px 12px 36px;font-family:‘Lora’,serif;font-size:18px;font-weight:700;color:var(–ink);background:white;outline:none;}
+
+/* Hint box */
+.hint-box{background:rgba(44,74,124,.07);border-left:3px solid var(–blue);border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:28px;}
+.hint-box .rate{font-size:13px;color:var(–blue);font-weight:600;}
+.hint-box .save{font-size:12px;color:var(–muted);margin-top:2px;}
+
+/* Deduction row */
+.ded-row{border-bottom:1px solid var(–faint);padding:18px 0;transition:opacity .2s;}
+.ded-row.inactive{opacity:.4;}
+.ded-header{display:flex;align-items:flex-start;gap:14px;cursor:pointer;}
+.ded-check{width:20px;height:20px;border-radius:50%;border:2px solid #bbb;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .2s;}
+.ded-check.on{border-color:var(–blue);background:var(–blue);}
+.ded-name{font-family:‘Lora’,serif;font-size:16px;font-weight:700;line-height:1.3;}
+.ded-sub{font-size:13px;color:var(–muted);margin-top:2px;}
+.ded-fixed{text-align:right;flex-shrink:0;}
+.ded-fixed-val{font-family:‘Lora’,serif;font-size:16px;font-weight:700;color:var(–blue);}
+.ded-fixed-lbl{font-size:11px;color:var(–muted);text-transform:uppercase;letter-spacing:1px;}
+.ded-body{margin-top:14px;padding-left:34px;}
+.ded-badge-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.ded-badge{font-family:‘Lora’,serif;font-size:18px;font-weight:700;color:var(–blue);min-width:60px;}
+.ded-range{flex:1;}
+.spend-save{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+.ss-box{border-radius:10px;padding:12px 14px;}
+.ss-box.spend{background:#f0ede6;}
+.ss-box.save{background:#e8f4ec;}
+.ss-box.save.zero{background:#f0ede6;}
+.ss-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(–muted);margin-bottom:4px;}
+.ss-val{font-family:‘Lora’,serif;font-size:18px;font-weight:700;}
+.ded-note{font-size:12px;color:var(–muted);margin-top:6px;}
+.ded-warn{font-size:12px;color:var(–red);margin-top:6px;}
+
+/* Stat boxes */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.stat-box{padding:20px;background:white;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(–faint);}
+.stat-box.accent{border:2px solid var(–blue);}
+.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);margin-bottom:8px;}
+.stat-val{font-family:‘Lora’,serif;font-size:clamp(18px,3vw,24px);font-weight:700;transition:color .3s;}
+.stat-sub{font-size:12px;color:var(–muted);margin-top:4px;}
+
+/* Result cards */
+.result-card{background:white;border-radius:16px;padding:20px 24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1px solid var(–faint);}
+.result-card h3{font-family:‘Lora’,serif;font-size:18px;font-weight:700;margin-bottom:16px;}
+.eff-bar-wrap{height:8px;background:var(–faint);border-radius:4px;overflow:hidden;margin-bottom:12px;}
+.eff-bar{height:100%;background:var(–red);border-radius:4px;transition:width .6s;}
+.eff-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.eff-stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(–muted);margin-bottom:3px;}
+.eff-stat-val{font-family:‘Lora’,serif;font-size:16px;font-weight:700;}
+.bracket-row{margin-bottom:10px;}
+.bracket-header{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;}
+.bracket-bar-bg{height:6px;background:var(–faint);border-radius:3px;overflow:hidden;}
+.bracket-bar-fill{height:100%;border-radius:3px;transition:width .6s;}
+.comp-row{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;}
+.comp-row.sep{border-top:2px solid var(–ink);}
+.comp-row+.comp-row{border-top:1px solid var(–faint);}
+.comp-row.big .comp-name,.comp-row.big .comp-val{font-size:15px;}
+
+/* Reverse calc */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.rev-inp-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);margin-bottom:6px;}
+.rev-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.rev-box{background:var(–faint);border-radius:10px;padding:12px 14px;}
+.rev-box-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(–muted);margin-bottom:4px;}
+.rev-box-val{font-family:‘Lora’,serif;font-size:17px;font-weight:700;}
+.pos-bar-wrap{position:relative;height:10px;background:var(–faint);border-radius:5px;}
+.pos-bar-fill{position:absolute;top:0;bottom:0;left:0;border-radius:5px;transition:width .6s;background:linear-gradient(90deg,var(–blue),var(–red));}
+.pos-dot{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:var(–blue);border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.2);transform:translateX(-50%);transition:left .6s;}
+.pos-labels{display:flex;justify-content:space-between;font-size:10px;color:var(–muted);margin-top:4px;}
+
+/* Mobile tabs */
+.mob-tabs{display:none;}
+@media(max-width:720px){
+.mob-tabs{display:flex;margin:0 16px 16px;background:var(–faint);border-radius:12px;padding:4px;gap:4px;}
+.mob-tab{flex:1;padding:10px 0;border:none;border-radius:9px;font-size:14px;font-weight:600;color:var(–muted);background:transparent;transition:all .2s;}
+.mob-tab.active{background:white;color:var(–ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.panel-result{display:none;}
+.panel-result.show,.panel-input.show{display:block;}
+.panel-input{display:none;}
+}
+
+.footer{border-top:1px solid var(–faint);padding:20px 24px;text-align:center;font-size:11px;color:var(–muted);line-height:1.8;}
+.footer a{color:var(–blue);text-decoration:none;}
+</style>
+
+</head>
+<body>
+
+<!-- NAV -->
+
+<div class="nav">
+  <div class="nav-title">Tax 888</div>
+  <div class="nav-meta">ปีภาษี 2568 · โดย Pong · <a href="https://www.finnomena.com/finnomenafunds/tax-computation-guide/" target="_blank">Finnomena</a></div>
+</div>
+
+<!-- HERO -->
+
+<div class="hero">
+  <h1>Tax 888</h1>
+  <p>คำนวณภาษีเงินได้บุคคลธรรมดา ปี 2568<br>กรอกรายได้ เลือกลดหย่อน — ดูผลทันที</p>
+  <div class="hero-stats">
+    <div><div class="hero-stat-val" id="h-gross" style="color:var(--blue)">฿0</div><div class="hero-stat-lbl">รายได้รวม/ปี</div></div>
+    <div><div class="hero-stat-val" id="h-tax" style="color:var(--red)">฿0</div><div class="hero-stat-lbl">ภาษีที่ต้องจ่าย</div></div>
+    <div><div class="hero-stat-val" id="h-save" style="color:var(--green)">฿0</div><div class="hero-stat-lbl">ประหยัดภาษีได้</div></div>
+  </div>
+</div>
+
+<!-- MOBILE TABS -->
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="showTab('input')">📝 กรอกข้อมูล</button>
+  <button class="mob-tab" onclick="showTab('result')">📊 ผลลัพธ์</button>
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+  <!-- INPUT -->
+  <div class="panel-input show" id="panel-input">
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-monthly" onclick="setMode('monthly')">รายเดือน</button>
+      <button class="mode-btn" id="btn-annual" onclick="setMode('annual')">รายปี</button>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label" id="lbl-sal">เงินเดือน / เดือน</label>
+      <div class="input-rel"><span class="input-prefix">฿</span><input type="number" class="inp" id="sal" value="50000" oninput="calc()"></div>
+    </div>
+    <div class="input-wrap" style="margin-bottom:0">
+      <label class="input-label" id="lbl-oth">รายได้อื่น / เดือน</label>
+      <div class="input-rel"><span class="input-prefix">฿</span><input type="number" class="inp" id="oth" value="0" oninput="calc()"></div>
+    </div>
+    <div class="hint-box" style="margin-top:20px">
+      <div class="rate" id="hint-rate">อัตราภาษีขั้นสูงสุดของคุณ: 0%</div>
+      <div class="save" id="hint-save">ทุก ฿1,000 ที่ลดหย่อนได้ = ประหยัดภาษี ฿0</div>
+    </div>
+
+```
+<div class="panel-section-label">ค่าลดหย่อนส่วนตัว</div>
+
+<!-- personal -->
+<div class="ded-row inactive" id="dr-personal">
+  <div class="ded-header" onclick="togDed('personal')">
+    <div class="ded-check" id="chk-personal"></div>
+    <div style="flex:1"><div class="ded-name">ลดหย่อนส่วนตัว</div><div class="ded-sub">สำหรับผู้มีเงินได้ทุกคน</div></div>
+    <div class="ded-fixed"><div class="ded-fixed-val">฿60,000</div><div class="ded-fixed-lbl">ลดหย่อน</div></div>
+  </div>
+  <div class="ded-body" id="db-personal">
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดที่ใช้จ่าย</div><div class="ss-val" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save" id="ss-personal"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-personal" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- spouse -->
+<div class="ded-row inactive" id="dr-spouse">
+  <div class="ded-header" onclick="togDed('spouse')">
+    <div class="ded-check" id="chk-spouse"></div>
+    <div style="flex:1"><div class="ded-name">คู่สมรส</div><div class="ded-sub">กรณีคู่สมรสไม่มีเงินได้</div></div>
+    <div class="ded-fixed"><div class="ded-fixed-val">฿60,000</div><div class="ded-fixed-lbl">ลดหย่อน</div></div>
+  </div>
+  <div class="ded-body" id="db-spouse">
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดที่ใช้จ่าย</div><div class="ss-val" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-spouse" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- children -->
+<div class="ded-row inactive" id="dr-children">
+  <div class="ded-header" onclick="togDed('children')">
+    <div class="ded-check" id="chk-children"></div>
+    <div style="flex:1"><div class="ded-name">บุตร</div><div class="ded-sub">30,000 บาท/คน · ไม่จำกัดจำนวน</div></div>
+  </div>
+  <div class="ded-body" id="db-children">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-children">1 คน</div>
+      <input type="range" class="ded-range" id="rng-children" min="1" max="10" step="1" value="1" oninput="onSlider('children')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดลดหย่อน</div><div class="ss-val" id="sp-children" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-children" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- parents -->
+<div class="ded-row inactive" id="dr-parents">
+  <div class="ded-header" onclick="togDed('parents')">
+    <div class="ded-check" id="chk-parents"></div>
+    <div style="flex:1"><div class="ded-name">บิดา-มารดา</div><div class="ded-sub">30,000 บาท/คน · สูงสุด 4 คน</div></div>
+  </div>
+  <div class="ded-body" id="db-parents">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-parents">1 คน</div>
+      <input type="range" class="ded-range" id="rng-parents" min="1" max="4" step="1" value="1" oninput="onSlider('parents')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดลดหย่อน</div><div class="ss-val" id="sp-parents" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-parents" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel-section-label">ค่าลดหย่อนด้านการออมและลงทุน</div>
+
+<!-- sso -->
+<div class="ded-row inactive" id="dr-sso">
+  <div class="ded-header" onclick="togDed('sso')">
+    <div class="ded-check" id="chk-sso"></div>
+    <div style="flex:1"><div class="ded-name">ประกันสังคม</div><div class="ded-sub">อัตราสมทบ 750 บาท/เดือน</div></div>
+    <div class="ded-fixed"><div class="ded-fixed-val">฿9,000</div><div class="ded-fixed-lbl">ลดหย่อน</div></div>
+  </div>
+  <div class="ded-body" id="db-sso">
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดที่จ่ายจริง</div><div class="ss-val" style="color:var(--ink)">฿9,000</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-sso" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- life -->
+<div class="ded-row inactive" id="dr-life">
+  <div class="ded-header" onclick="togDed('life')">
+    <div class="ded-check" id="chk-life"></div>
+    <div style="flex:1"><div class="ded-name">เบี้ยประกันชีวิต</div><div class="ded-sub">รวมกับประกันสุขภาพต้องไม่เกิน 100,000 บาท</div></div>
+  </div>
+  <div class="ded-body" id="db-life">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-life">฿0</div>
+      <input type="range" class="ded-range" id="rng-life" min="0" max="100000" step="1000" value="0" oninput="onSlider('life')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">เบี้ยที่จ่าย</div><div class="ss-val" id="sp-life" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-life" style="color:var(--green)">—</div></div>
+    </div>
+    <div id="warn-life" class="ded-warn" style="display:none"></div>
+  </div>
+</div>
+
+<!-- health -->
+<div class="ded-row inactive" id="dr-health">
+  <div class="ded-header" onclick="togDed('health')">
+    <div class="ded-check" id="chk-health"></div>
+    <div style="flex:1"><div class="ded-name">เบี้ยประกันสุขภาพ</div><div class="ded-sub">รวมกับประกันชีวิตต้องไม่เกิน 100,000 บาท</div></div>
+  </div>
+  <div class="ded-body" id="db-health">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-health">฿0</div>
+      <input type="range" class="ded-range" id="rng-health" min="0" max="25000" step="500" value="0" oninput="onSlider('health')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">เบี้ยที่จ่าย</div><div class="ss-val" id="sp-health" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-health" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- pvd -->
+<div class="ded-row inactive" id="dr-pvd">
+  <div class="ded-header" onclick="togDed('pvd')">
+    <div class="ded-check" id="chk-pvd"></div>
+    <div style="flex:1"><div class="ded-name">กองทุนสำรองเลี้ยงชีพ (PVD)</div><div class="ded-sub">สูงสุด 15% ของเงินได้ · ไม่เกิน 500,000 บาท</div></div>
+  </div>
+  <div class="ded-body" id="db-pvd">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-pvd">5%</div>
+      <input type="range" class="ded-range" id="rng-pvd" min="1" max="15" step="1" value="5" oninput="onSlider('pvd')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">เงินสะสม/ปี</div><div class="ss-val" id="sp-pvd" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-pvd" style="color:var(--green)">—</div></div>
+    </div>
+    <div class="ded-note" id="note-pvd"></div>
+  </div>
+</div>
+
+<!-- rmf -->
+<div class="ded-row inactive" id="dr-rmf">
+  <div class="ded-header" onclick="togDed('rmf')">
+    <div class="ded-check" id="chk-rmf"></div>
+    <div style="flex:1"><div class="ded-name">กองทุน RMF</div><div class="ded-sub">สูงสุด 30% · PVD+RMF รวมกันไม่เกิน 500,000 บาท</div></div>
+  </div>
+  <div class="ded-body" id="db-rmf">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-rmf">฿0</div>
+      <input type="range" class="ded-range" id="rng-rmf" min="0" max="500000" step="5000" value="0" oninput="onSlider('rmf')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ซื้อ RMF/ปี</div><div class="ss-val" id="sp-rmf" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-rmf" style="color:var(--green)">—</div></div>
+    </div>
+    <div id="warn-rmf" class="ded-warn" style="display:none"></div>
+    <div class="ded-note" id="note-rmf"></div>
+  </div>
+</div>
+
+<!-- esg -->
+<div class="ded-row inactive" id="dr-esg">
+  <div class="ded-header" onclick="togDed('esg')">
+    <div class="ded-check" id="chk-esg"></div>
+    <div style="flex:1"><div class="ded-name">กองทุนรวมไทยเพื่อความยั่งยืน (Thai ESG)</div><div class="ded-sub">สูงสุด 30% · ไม่เกิน 300,000 บาท · แยกจาก RMF</div></div>
+  </div>
+  <div class="ded-body" id="db-esg">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-esg">฿0</div>
+      <input type="range" class="ded-range" id="rng-esg" min="0" max="300000" step="5000" value="0" oninput="onSlider('esg')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ซื้อ ESG/ปี</div><div class="ss-val" id="sp-esg" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-esg" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel-section-label">มาตรการรัฐ / อื่น ๆ</div>
+
+<!-- ereceipt -->
+<div class="ded-row inactive" id="dr-ereceipt">
+  <div class="ded-header" onclick="togDed('ereceipt')">
+    <div class="ded-check" id="chk-ereceipt"></div>
+    <div style="flex:1"><div class="ded-name">Easy e-Receipt 2568</div><div class="ded-sub">ซื้อสินค้า/บริการจากผู้ประกอบการ VAT</div></div>
+  </div>
+  <div class="ded-body" id="db-ereceipt">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-ereceipt">฿0</div>
+      <input type="range" class="ded-range" id="rng-ereceipt" min="0" max="50000" step="1000" value="0" oninput="onSlider('ereceipt')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ยอดใช้จ่าย</div><div class="ss-val" id="sp-ereceipt" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-ereceipt" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- mortgage -->
+<div class="ded-row inactive" id="dr-mortgage">
+  <div class="ded-header" onclick="togDed('mortgage')">
+    <div class="ded-check" id="chk-mortgage"></div>
+    <div style="flex:1"><div class="ded-name">ดอกเบี้ยเงินกู้บ้าน</div><div class="ded-sub">ดอกเบี้ยที่จ่ายจริงในปีภาษี · สูงสุด 100,000 บาท</div></div>
+  </div>
+  <div class="ded-body" id="db-mortgage">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-mortgage">฿0</div>
+      <input type="range" class="ded-range" id="rng-mortgage" min="0" max="100000" step="2000" value="0" oninput="onSlider('mortgage')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">ดอกเบี้ยจ่าย/ปี</div><div class="ss-val" id="sp-mortgage" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-mortgage" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- donation -->
+<div class="ded-row inactive" id="dr-donation">
+  <div class="ded-header" onclick="togDed('donation')">
+    <div class="ded-check" id="chk-donation"></div>
+    <div style="flex:1"><div class="ded-name">เงินบริจาค</div><div class="ded-sub">สูงสุด 10% ของเงินได้สุทธิก่อนบริจาค</div></div>
+  </div>
+  <div class="ded-body" id="db-donation">
+    <div class="ded-badge-row">
+      <div class="ded-badge" id="bdg-donation">฿0</div>
+      <input type="range" class="ded-range" id="rng-donation" min="0" max="200000" step="1000" value="0" oninput="onSlider('donation')">
+    </div>
+    <div class="spend-save">
+      <div class="ss-box spend"><div class="ss-lbl">บริจาค/ปี</div><div class="ss-val" id="sp-donation" style="color:var(--ink)">—</div></div>
+      <div class="ss-box save"><div class="ss-lbl">ประหยัดภาษี</div><div class="ss-val" id="sv-donation" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- RESULTS -->
+
+  <div class="panel-result show" id="panel-result">
+    <!-- stat grid -->
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl">รายได้รวมต่อปี</div><div class="stat-val" id="r-gross" style="color:var(--blue)">฿0</div><div class="stat-sub" id="r-gross-mo">฿0 / เดือน</div></div>
+      <div class="stat-box"><div class="stat-lbl">ค่าลดหย่อนรวม</div><div class="stat-val" id="r-ded" style="color:var(--green)">฿0</div><div class="stat-sub" id="r-ded-pct">0%</div></div>
+      <div class="stat-box"><div class="stat-lbl">เงินได้สุทธิ</div><div class="stat-val" id="r-net" style="color:var(--ink)">฿0</div><div class="stat-sub">หลังหักทุกรายการ</div></div>
+      <div class="stat-box accent"><div class="stat-lbl">ภาษีที่ต้องชำระ</div><div class="stat-val" id="r-tax" style="color:var(--red)">฿0</div><div class="stat-sub" id="r-tax-mo">฿0 / เดือน</div></div>
+    </div>
+    <!-- eff rate -->
+    <div class="result-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin-bottom:0">อัตราภาษีที่แท้จริง</h3>
+        <div style="font-family:'Lora',serif;font-size:32px;font-weight:700;color:var(--red)" id="r-eff">0%</div>
+      </div>
+      <div class="eff-bar-wrap"><div class="eff-bar" id="eff-bar" style="width:0%"></div></div>
+      <div class="eff-stats">
+        <div><div class="eff-stat-lbl">ขั้นบันได</div><div class="eff-stat-val" id="r-bkt" style="color:var(--blue)">0%</div></div>
+        <div><div class="eff-stat-lbl">อัตราเฉลี่ย</div><div class="eff-stat-val" id="r-avg" style="color:var(--red)">0%</div></div>
+        <div><div class="eff-stat-lbl">สุทธิ/เดือน</div><div class="eff-stat-val" id="r-net-mo" style="color:var(--ink)">฿0</div></div>
+        <div><div class="eff-stat-lbl">ภาษี/เดือน</div><div class="eff-stat-val" id="r-tax-mo2" style="color:var(--red)">฿0</div></div>
+      </div>
+    </div>
+    <!-- brackets -->
+    <div class="result-card">
+      <h3>ขั้นบันไดภาษี</h3>
+      <div id="brackets-wrap"></div>
+    </div>
+    <!-- breakdown -->
+    <div class="result-card">
+      <h3>สรุปรายการ</h3>
+      <div id="breakdown-wrap"></div>
+    </div>
+    <!-- reverse -->
+    <div class="result-card">
+      <h3>คำนวณย้อนกลับ</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px">กรอกภาษีที่ต้องการจ่าย → ระบบคำนวณว่าต้องมีรายได้เท่าไร</p>
+      <div class="rev-grid">
+        <div>
+          <label class="rev-inp-lbl">ภาษีที่ต้องการ / ปี</label>
+          <div class="input-rel"><span class="input-prefix">฿</span><input type="number" class="inp" id="rev-yr" placeholder="0" oninput="onRevYr()"></div>
+        </div>
+        <div>
+          <label class="rev-inp-lbl">ภาษีที่ต้องการ / เดือน</label>
+          <div class="input-rel"><span class="input-prefix">฿</span><input type="number" class="inp" id="rev-mo" placeholder="0" oninput="onRevMo()"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:20px;margin-top:14px">
+        <label class="rev-inp-lbl">Slider: <span id="rev-sl-val" style="font-family:'Lora',serif;font-weight:700;color:var(--blue)">฿0</span></label>
+        <input type="range" id="rev-sl" min="0" max="5000000" step="1000" value="0" style="width:100%;background:linear-gradient(90deg,var(--blue) 0%,var(--faint) 0%)" oninput="onRevSl()">
+      </div>
+      <div id="rev-result" style="display:none">
+        <div class="rev-result-grid">
+          <div class="rev-box"><div class="rev-box-lbl">รายได้ที่ต้องมี/ปี</div><div class="rev-box-val" id="rv-gross-yr" style="color:var(--blue)">—</div></div>
+          <div class="rev-box"><div class="rev-box-lbl">รายได้ที่ต้องมี/เดือน</div><div class="rev-box-val" id="rv-gross-mo" style="color:var(--blue)">—</div></div>
+          <div class="rev-box"><div class="rev-box-lbl">เงินได้สุทธิ</div><div class="rev-box-val" id="rv-net" style="color:var(--ink)">—</div></div>
+          <div class="rev-box"><div class="rev-box-lbl">ภาษียืนยัน</div><div class="rev-box-val" id="rv-tax" style="color:var(--red)">—</div></div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">ตำแหน่งรายได้ในขั้นบันได</div>
+          <div class="pos-bar-wrap"><div class="pos-bar-fill" id="pos-fill" style="width:0%"></div><div class="pos-dot" id="pos-dot" style="left:0%"></div></div>
+          <div class="pos-labels"><span>0</span><span>500K</span><span>1M</span><span>2M</span><span>5M+</span></div>
+        </div>
+      </div>
+      <div id="rev-empty" style="text-align:center;padding:24px 0;color:var(--muted);font-size:14px">กรอกภาษีที่ต้องการเพื่อดูผล</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  ข้อมูลอ้างอิง: <a href="https://www.finnomena.com/finnomenafunds/tax-computation-guide/" target="_blank">Finnomena Funds – สรุปวิธีคำนวณภาษี ปี 2568</a><br>
+  ใช้เพื่อการศึกษาและวางแผนภาษีเบื้องต้นเท่านั้น · กรุณาปรึกษาผู้เชี่ยวชาญก่อนยื่นภาษีจริง · Tax 888 © Pong
+</div>
+
+<script>
+const BKT=[
+  {min:0,max:150000,rate:0,acc:0,label:"0%"},{min:150001,max:300000,rate:.05,acc:0,label:"5%"},
+  {min:300001,max:500000,rate:.10,acc:7500,label:"10%"},{min:500001,max:750000,rate:.15,acc:27500,label:"15%"},
+  {min:750001,max:1000000,rate:.20,acc:65000,label:"20%"},{min:1000001,max:2000000,rate:.25,acc:115000,label:"25%"},
+  {min:2000001,max:5000000,rate:.30,acc:365000,label:"30%"},{min:5000001,max:Infinity,rate:.35,acc:1265000,label:"35%"},
+];
+const fmt=n=>Math.round(n).toLocaleString("th-TH");
+const fK=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":Math.round(n)+"";
+const cTax=net=>{if(net<=0)return 0;for(const b of BKT)if(net<=b.max)return b.acc+(net-b.min+1)*b.rate;return 0;};
+const tBkt=net=>{for(let i=BKT.length-1;i>=0;i--)if(net>=BKT[i].min)return BKT[i];return BKT[0];};
+
+let mode="monthly";
+const ded={personal:{on:false},spouse:{on:false},children:{on:false,v:1},parents:{on:false,v:1},sso:{on:false},life:{on:false,v:0},health:{on:false,v:0},pvd:{on:false,v:5},rmf:{on:false,v:0},esg:{on:false,v:0},ereceipt:{on:false,v:0},mortgage:{on:false,v:0},donation:{on:false,v:0}};
+let revTta=0;
+
+function g(id){return document.getElementById(id);}
+function setMode(m){
+  mode=m;
+  g("btn-monthly").classList.toggle("active",m==="monthly");
+  g("btn-annual").classList.toggle("active",m==="annual");
+  g("lbl-sal").textContent=m==="monthly"?"เงินเดือน / เดือน":"เงินเดือน / ปี";
+  g("lbl-oth").textContent=m==="monthly"?"รายได้อื่น / เดือน":"รายได้อื่น / ปี";
+  calc();
+}
+function togDed(k){
+  ded[k].on=!ded[k].on;
+  g("dr-"+k).classList.toggle("inactive",!ded[k].on);
+  g("chk-"+k).classList.toggle("on",ded[k].on);
+  g("db-"+k).style.display=ded[k].on?"block":"none";
+  calc();
+}
+function onSlider(k){
+  const v=parseFloat(g("rng-"+k).value);
+  ded[k].v=v;
+  if(k==="children") g("bdg-children").textContent=v+" คน";
+  else if(k==="parents") g("bdg-parents").textContent=Math.min(v,4)+" คน";
+  else if(k==="pvd") g("bdg-pvd").textContent=v+"%";
+  else g("bdg-"+k).textContent="฿"+fmt(v);
+  // update slider gradient
+  const el=g("rng-"+k);
+  const mn=parseFloat(el.min),mx=parseFloat(el.max),pct=(v-mn)/(mx-mn)*100;
+  el.style.background=`linear-gradient(90deg,var(--blue) ${pct}%,var(--faint) ${pct}%)`;
+  calc();
+}
+function showTab(t){
+  document.querySelectorAll(".mob-tab").forEach((b,i)=>b.classList.toggle("active",(i===0&&t==="input")||(i===1&&t==="result")));
+  g("panel-input").style.display=t==="input"?"block":"none";
+  g("panel-result").style.display=t==="result"?"block":"none";
+}
+
+function calc(){
+  const mult=mode==="monthly"?12:1;
+  const sal=parseFloat(g("sal").value)||0, oth=parseFloat(g("oth").value)||0;
+  const aSal=sal*mult, gross=aSal+oth*mult;
+  const expD=Math.min(aSal*.5,100000);
+  const dp=ded.personal.on?60000:0, dsp=ded.spouse.on?60000:0;
+  const dch=ded.children.on?ded.children.v*30000:0;
+  const dpa=ded.parents.on?Math.min(ded.parents.v,4)*30000:0;
+  const dss=ded.sso.on?9000:0;
+  const rL=ded.life.on?ded.life.v:0, rH=ded.health.on?ded.health.v:0;
+  const dH=Math.min(rH,25000), dL=Math.min(rL,Math.max(0,100000-dH));
+  const pp=ded.pvd.v, dPVD=ded.pvd.on?Math.min(gross*(pp/100),Math.min(gross*.15,500000)):0;
+  const rRoom=Math.max(0,500000-dPVD);
+  const rmfR=ded.rmf.on?Math.min(ded.rmf.v,Math.min(gross*.30,500000)):0;
+  const dRMF=Math.min(rmfR,rRoom);
+  const dESG=ded.esg.on?Math.min(ded.esg.v,Math.min(gross*.30,300000)):0;
+  const dER=ded.ereceipt.on?Math.min(ded.ereceipt.v,50000):0;
+  const dMG=ded.mortgage.on?Math.min(ded.mortgage.v,100000):0;
+  const donR=ded.donation.on?ded.donation.v:0;
+  const totB=expD+dp+dsp+dch+dpa+dss+dL+dH+dPVD+dRMF+dESG+dER+dMG;
+  const netB=Math.max(0,gross-totB), dDon=Math.min(donR,netB*.10);
+  const totD=totB+dDon, net=Math.max(0,gross-totD);
+  const tax=cTax(net), brk=tBkt(net), eff=gross>0?tax/gross*100:0;
+  const mRate=brk.rate;
+  const tS=amt=>Math.round(amt*mRate);
+  const taxBase=cTax(Math.max(0,gross-expD-dp));
+
+  // hint
+  g("hint-rate").textContent=`อัตราภาษีขั้นสูงสุดของคุณ: ${(mRate*100).toFixed(0)}%`;
+  g("hint-save").textContent=`ทุก ฿1,000 ที่ลดหย่อนได้ = ประหยัดภาษี ฿${fmt(tS(1000))}`;
+
+  // per-deduction spend/save
+  if(ded.personal.on){g("sv-personal").textContent="฿"+fmt(tS(60000));g("sv-personal").style.color="var(--green)";}
+  if(ded.spouse.on){g("sv-spouse").textContent="฿"+fmt(tS(60000));g("sv-spouse").style.color="var(--green)";}
+  if(ded.sso.on){g("sv-sso").textContent="฿"+fmt(tS(9000));g("sv-sso").style.color="var(--green)";}
+  if(ded.children.on){g("sp-children").textContent="฿"+fmt(dch);g("sv-children").textContent="฿"+fmt(tS(dch));g("sv-children").style.color="var(--green)";}
+  if(ded.parents.on){g("sp-parents").textContent="฿"+fmt(dpa);g("sv-parents").textContent="฿"+fmt(tS(dpa));g("sv-parents").style.color="var(--green)";}
+  if(ded.life.on){g("sp-life").textContent="฿"+fmt(rL);g("sv-life").textContent="฿"+fmt(tS(dL));g("sv-life").style.color="var(--green)";g("warn-life").style.display=rL>dL?"block":"none";if(rL>dL)g("warn-life").textContent="⚠️ ถูก cap → ลดหย่อนได้จริง ฿"+fmt(dL);}
+  if(ded.health.on){g("sp-health").textContent="฿"+fmt(rH);g("sv-health").textContent="฿"+fmt(tS(dH));g("sv-health").style.color="var(--green)";}
+  if(ded.pvd.on){g("sp-pvd").textContent="฿"+fmt(dPVD);g("sv-pvd").textContent="฿"+fmt(tS(dPVD));g("sv-pvd").style.color="var(--green)";g("note-pvd").textContent="ฝ่ายพนักงานจ่าย ฿"+fmt(dPVD/12)+"/เดือน";}
+  if(ded.rmf.on){g("sp-rmf").textContent="฿"+fmt(dRMF);const rs=tS(dRMF);g("sv-rmf").textContent="฿"+fmt(rs);g("sv-rmf").style.color="var(--green)";g("warn-rmf").style.display=rmfR>dRMF?"block":"none";if(rmfR>dRMF)g("warn-rmf").textContent="⚠️ ถูก cap รวม PVD → ลดหย่อนได้จริง ฿"+fmt(dRMF);g("note-rmf").textContent="วงเงินคงเหลือหักจาก PVD: ฿"+fmt(rRoom);}
+  if(ded.esg.on){g("sp-esg").textContent="฿"+fmt(dESG);g("sv-esg").textContent="฿"+fmt(tS(dESG));g("sv-esg").style.color="var(--green)";}
+  if(ded.ereceipt.on){g("sp-ereceipt").textContent="฿"+fmt(dER);g("sv-ereceipt").textContent="฿"+fmt(tS(dER));g("sv-ereceipt").style.color="var(--green)";}
+  if(ded.mortgage.on){g("sp-mortgage").textContent="฿"+fmt(dMG);g("sv-mortgage").textContent="฿"+fmt(tS(dMG));g("sv-mortgage").style.color="var(--green)";}
+  if(ded.donation.on){g("sp-donation").textContent="฿"+fmt(dDon);g("sv-donation").textContent="฿"+fmt(tS(dDon));g("sv-donation").style.color="var(--green)";}
+
+  // hero
+  g("h-gross").textContent="฿"+fK(gross);g("h-gross").style.color="var(--blue)";
+  g("h-tax").textContent="฿"+fK(tax);g("h-tax").style.color="var(--red)";
+  const saved=Math.max(0,taxBase-tax);
+  g("h-save").textContent="฿"+fK(saved);g("h-save").style.color="var(--green)";
+
+  // stats
+  g("r-gross").textContent="฿"+fmt(gross);g("r-gross-mo").textContent="฿"+fmt(gross/12)+" / เดือน";
+  g("r-ded").textContent="฿"+fmt(totD);g("r-ded-pct").textContent=gross>0?(totD/gross*100).toFixed(1)+"% ของรายได้":"-";
+  g("r-net").textContent="฿"+fmt(net);
+  g("r-tax").textContent="฿"+fmt(tax);g("r-tax-mo").textContent="฿"+fmt(tax/12)+" / เดือน";
+  g("r-eff").textContent=eff.toFixed(1)+"%";g("eff-bar").style.width=Math.min(eff/35*100,100)+"%";
+  g("r-bkt").textContent=brk.label;g("r-avg").textContent=eff.toFixed(2)+"%";
+  g("r-net-mo").textContent="฿"+fmt(net/12);g("r-tax-mo2").textContent="฿"+fmt(tax/12);
+
+  // brackets
+  const bCols=["#a8d5f5","#7bbce8","#4fa3db","#2c7ab8","#1a5a8f","#0d3d6b","#071f38"];
+  g("brackets-wrap").innerHTML=BKT.slice(1).map((b,i)=>{
+    const bMin=b.min-1,t2=net>bMin?(Math.min(net,b.max===Infinity?net:b.max)-bMin)*b.rate:0;
+    const act=net>=b.min,mW=[7500,20000,37500,50000,250000,900000,1,1][i],p2=mW>1?Math.min(t2/mW*100,100):0;
+    const lbl=b.max===Infinity?`>${fmt(b.min-1)} บาท`:`${fmt(bMin)}–${fmt(b.max)} บาท`;
+    return `<div class="bracket-row"><div class="bracket-header"><span style="color:${act?"var(--ink)":"var(--muted)"}">${lbl}</span><span style="font-family:'Lora',serif;font-weight:700;color:${act?"var(--blue)":"var(--muted)"}">${act?"฿"+fmt(t2):b.label}</span></div><div class="bracket-bar-bg"><div class="bracket-bar-fill" style="width:${p2}%;background:${act?bCols[i]:"#ddd"}"></div></div></div>`;
+  }).join("");
+
+  // breakdown
+  const rows=[{n:"รายได้รวม",v:gross,c:"var(--blue)"},{n:"หักค่าใช้จ่าย 50% (สูงสุด 100,000)",v:-expD,c:"var(--green)"}];
+  if(dp)rows.push({n:"ลดหย่อนส่วนตัว",v:-dp,c:"var(--green)"});
+  if(dsp)rows.push({n:"คู่สมรส",v:-dsp,c:"var(--green)"});
+  if(dch)rows.push({n:"บุตร "+ded.children.v+" คน",v:-dch,c:"var(--green)"});
+  if(dpa)rows.push({n:"บิดา-มารดา "+Math.min(ded.parents.v,4)+" คน",v:-dpa,c:"var(--green)"});
+  if(dss)rows.push({n:"ประกันสังคม",v:-dss,c:"var(--green)"});
+  if(dL>0)rows.push({n:"ประกันชีวิต"+(rL>dL?" (cap)":""),v:-dL,c:"var(--green)"});
+  if(dH>0)rows.push({n:"ประกันสุขภาพ"+(rH>dH?" (cap)":""),v:-dH,c:"var(--green)"});
+  if(dPVD>0)rows.push({n:"PVD "+pp+"%",v:-dPVD,c:"var(--green)"});
+  if(dRMF>0)rows.push({n:"RMF"+(rmfR>dRMF?" (cap)":""),v:-dRMF,c:"var(--green)"});
+  if(dESG>0)rows.push({n:"Thai ESG",v:-dESG,c:"var(--green)"});
+  if(dER)rows.push({n:"Easy e-Receipt",v:-dER,c:"var(--green)"});
+  if(dMG)rows.push({n:"ดอกเบี้ยกู้บ้าน",v:-dMG,c:"var(--green)"});
+  if(dDon>0)rows.push({n:"เงินบริจาค",v:-dDon,c:"var(--green)"});
+  rows.push({n:"เงินได้สุทธิ",v:net,c:"var(--ink)",sep:true,bold:true});
+  rows.push({n:"ภาษีที่ต้องชำระ",v:tax,c:"var(--red)",bold:true,big:true});
+  g("breakdown-wrap").innerHTML=rows.map((r,i)=>`<div class="comp-row${r.sep?" sep":""}${r.big?" big":""}"><span class="comp-name" style="color:${r.c};font-weight:${r.bold?700:400}">${r.n}</span><span class="comp-val" style="font-family:'Lora',serif;font-weight:${r.bold?700:400};color:${r.c}">${r.v<0?"(฿"+fmt(Math.abs(r.v))+")":(r.big?"<strong>฿"+fmt(r.v)+"</strong>":"฿"+fmt(r.v))}</span></div>`).join("");
+
+  // reverse
+  calcReverse();
+}
+
+function cni(g2){
+  const mult=mode==="monthly"?12:1;
+  const sal=parseFloat(document.getElementById("sal").value)||0, oth=parseFloat(document.getElementById("oth").value)||0;
+  const gross=sal*mult+oth*mult;
+  const rH=ded.health.on?ded.health.v:0, rL=ded.life.on?ded.life.v:0;
+  const h2=Math.min(rH,25000), l2=Math.min(rL,Math.max(0,100000-h2));
+  const pp=ded.pvd.v;
+  const es=Math.min(g2*.5,100000), dp=ded.personal.on?60000:0, dsp=ded.spouse.on?60000:0;
+  const dch=ded.children.on?ded.children.v*30000:0, dpa=ded.parents.on?Math.min(ded.parents.v,4)*30000:0;
+  const dss=ded.sso.on?9000:0, dER=ded.ereceipt.on?Math.min(ded.ereceipt.v,50000):0, dMG=ded.mortgage.on?Math.min(ded.mortgage.v,100000):0;
+  const p2=ded.pvd.on?Math.min(g2*(pp/100),Math.min(g2*.15,500000)):0;
+  const r2=ded.rmf.on?Math.min(Math.min(ded.rmf.v,Math.min(g2*.30,500000)),Math.max(0,500000-p2)):0;
+  const e2=ded.esg.on?Math.min(ded.esg.v,Math.min(g2*.30,300000)):0;
+  const tb=es+(dp+dsp+dch+dpa+dss+l2+h2+dER+dMG)+p2+r2+e2;
+  const nb=Math.max(0,g2-tb), dn=ded.donation.on?Math.min(ded.donation.v,nb*.10):0;
+  return Math.max(0,g2-tb-dn);
+}
+function invCalc(t){
+  if(t<=0)return 0;let lo=0,hi=1e8;
+  for(let i=0;i<80;i++){const m=(lo+hi)/2;cTax(cni(m))<t?lo=m:hi=m;}
+  return(lo+hi)/2;
+}
+function calcReverse(){
+  if(revTta<=0){g("rev-result").style.display="none";g("rev-empty").style.display="block";return;}
+  g("rev-result").style.display="block";g("rev-empty").style.display="none";
+  const iG=invCalc(revTta),iN=cni(iG),iT=cTax(iN);
+  g("rv-gross-yr").textContent="฿"+fmt(iG);g("rv-gross-mo").textContent="฿"+fmt(iG/12);
+  g("rv-net").textContent="฿"+fmt(iN);g("rv-tax").textContent="฿"+fmt(iT);
+  const pct=Math.min(iG/5000000*100,100);
+  g("pos-fill").style.width=pct+"%";g("pos-dot").style.left=pct+"%";
+}
+function onRevYr(){const v=parseFloat(g("rev-yr").value)||0;revTta=v;if(v>0){g("rev-mo").value=Math.round(v/12);const s=Math.min(v,5e6);g("rev-sl").value=s;g("rev-sl-val").textContent="฿"+fmt(s);updateRevSl(s);}else{g("rev-mo").value="";}calcReverse();}
+function onRevMo(){const v=parseFloat(g("rev-mo").value)||0;const a=v*12;revTta=a;if(v>0){g("rev-yr").value=a;const s=Math.min(a,5e6);g("rev-sl").value=s;g("rev-sl-val").textContent="฿"+fmt(s);updateRevSl(s);}else{g("rev-yr").value="";}calcReverse();}
+function onRevSl(){const v=parseFloat(g("rev-sl").value);revTta=v;g("rev-sl-val").textContent="฿"+fmt(v);updateRevSl(v);g("rev-yr").value=v>0?v:"";g("rev-mo").value=v>0?Math.round(v/12):"";calcReverse();}
+function updateRevSl(v){const pct=v/5000000*100;g("rev-sl").style.background=`linear-gradient(90deg,var(--blue) ${pct}%,var(--faint) ${pct}%)`;}
+
+// init
+document.querySelectorAll(".ded-body").forEach(el=>el.style.display="none");
+// personal on by default
+togDed("personal");
+calc();
+</script>
+
+</body>
+</html>
